@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboV | We'll be right back</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f2ebdd;
+    --ink: #1c1a17;
+    --muted: #6b645a;
+    --red: #ff5a36;
+    --note: #ffd95e;
+    --line: #1c1a17;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.55;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    opacity: .09;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 24px 56px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* top bar */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 56px;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -.03em;
+  }
+  .logo span { color: var(--red); }
+  .status {
+    font-family: "DM Mono", ui-monospace, monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red);
+    animation: blink 1.6s steps(2, jump-none) infinite;
+  }
+  @keyframes blink { 50% { opacity: .2; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+  /* headline */
+  h1 {
+    font-size: clamp(44px, 9.5vw, 92px);
+    line-height: .98;
+    font-weight: 800;
+    letter-spacing: -.045em;
+    margin-bottom: 26px;
+    max-width: 11em;
+  }
+  h1 .squig {
+    position: relative;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  h1 .squig svg {
+    position: absolute;
+    left: -2%; bottom: -.16em;
+    width: 104%; height: .22em;
+    overflow: visible;
+  }
+  .lead {
+    max-width: 30em;
+    font-size: clamp(18px, 2.4vw, 22px);
+    margin-bottom: 56px;
+  }
+  .lead mark {
+    background: linear-gradient(transparent 58%, rgba(255,90,54,.35) 58%);
+    color: inherit;
+    padding: 0 2px;
+  }
+
+  /* countdown */
+  .eta {
+    font-family: "DM Mono", ui-monospace, monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 16px;
+    color: var(--muted);
+  }
+  .eta b { color: var(--ink); font-weight: 500; }
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+  .unit {
+    background: #fffaf0;
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    padding: 14px 8px 10px;
+    box-shadow: 5px 5px 0 var(--line);
+    text-align: center;
+  }
+  .unit:nth-child(1) { transform: rotate(-1.4deg); }
+  .unit:nth-child(2) { transform: rotate(.8deg); }
+  .unit:nth-child(3) { transform: rotate(-.6deg); }
+  .unit:nth-child(4) { transform: rotate(1.3deg); background: var(--red); color: #fff; }
+  .num {
+    font-size: clamp(36px, 9vw, 76px);
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .lbl {
+    margin-top: 8px;
+    font-family: "DM Mono", ui-monospace, monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    opacity: .75;
+  }
+
+  .back {
+    border: 2px solid var(--line);
+    background: #fffaf0;
+    box-shadow: 5px 5px 0 var(--line);
+    border-radius: 6px;
+    padding: 28px;
+    margin-bottom: 72px;
+    transform: rotate(-.5deg);
+  }
+  .back h2 { font-size: 38px; letter-spacing: -.03em; margin-bottom: 4px; }
+  .hidden { display: none; }
+
+  /* donate note */
+  .note {
+    position: relative;
+    max-width: 480px;
+    background: var(--note);
+    border: 2px solid var(--line);
+    padding: 34px 28px 28px;
+    transform: rotate(-1.6deg);
+    box-shadow: 6px 6px 0 var(--line);
+  }
+  .note::before { /* tape */
+    content: "";
+    position: absolute;
+    top: -14px; left: 50%;
+    width: 96px; height: 28px;
+    margin-left: -48px;
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(28,26,23,.25);
+    transform: rotate(2.5deg);
+  }
+  .note h3 {
+    font-size: 26px;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .note p { font-size: 17px; margin-bottom: 16px; }
+  .note p code {
+    font-family: "DM Mono", ui-monospace, monospace;
+    font-size: 14px;
+    background: rgba(255,255,255,.55);
+    padding: 2px 6px;
+    border-radius: 3px;
+    white-space: normal;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    padding: 12px 20px;
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 var(--red);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--red); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--red); }
+  .btn:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .copy {
+    margin-left: 10px;
+    font: 500 13px "DM Mono", ui-monospace, monospace;
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 9px 12px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .copy:hover { background: rgba(255,255,255,.5); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 16px;
+    border-top: 2px solid var(--line);
+    font-family: "DM Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    .wrap { padding: 20px 16px 40px; }
+    header { margin-bottom: 36px; }
+    .countdown { gap: 10px; }
+    .unit { box-shadow: 3px 3px 0 var(--line); padding: 12px 4px 8px; }
+    .copy { margin: 10px 0 0; display: block; }
+    .note { transform: rotate(-1deg); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">Turbo<span>V</span></div>
+    <div class="status"><span class="dot"></span> Offline for now</div>
+  </header>
+
+  <h1>
+    Sorry! We are down for a
+    <span class="squig">little&hellip;
+      <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 7 C 14 1, 24 11, 38 6 S 62 2, 76 7 S 102 11, 116 5 S 142 2, 156 7 S 184 10, 198 4"
+              fill="none" stroke="#ff5a36" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </span>
+  </h1>
+
+  <p class="lead">
+    We're working on our old original project, aka
+    <mark>making our own version of Discord!</mark>
+  </p>
+
+  <div id="counting">
+    <div class="eta">Expected back up: <b>1/1/27</b></div>
+    <div class="countdown" role="timer" aria-live="off" aria-label="Countdown to launch">
+      <div class="unit"><div class="num" id="d">--</div><div class="lbl">days</div></div>
+      <div class="unit"><div class="num" id="h">--</div><div class="lbl">hours</div></div>
+      <div class="unit"><div class="num" id="m">--</div><div class="lbl">mins</div></div>
+      <div class="unit"><div class="num" id="s">--</div><div class="lbl">secs</div></div>
+    </div>
+  </div>
+
+  <div id="back" class="back hidden">
+    <h2>We're back!</h2>
+    <p>The wait is over. Thanks for sticking with us.</p>
+  </div>
+
+  <aside class="note">
+    <h3>Want to donate?</h3>
+    <p>Email us at <strong>support@turbov.dev</strong> with the title:<br>
+       <code>i would like to donate to you!</code></p>
+    <a class="btn" href="mailto:support@turbov.dev?subject=i%20would%20like%20to%20donate%20to%20you!">Send an email</a>
+    <button class="copy" id="copyBtn" type="button">Copy address</button>
+  </aside>
+
+  <footer>
+    <span>&copy; TurboV</span>
+    <span>support@turbov.dev</span>
+  </footer>
+
+</div>
+
+<script>
+  // Launch moment: 1 Jan 2027, 00:00 Sydney time (UTC+11), fixed so everyone sees the same countdown.
+  var TARGET = new Date("2027-01-01T00:00:00+11:00").getTime();
+
+  var el = {
+    d: document.getElementById("d"),
+    h: document.getElementById("h"),
+    m: document.getElementById("m"),
+    s: document.getElementById("s")
+  };
+  var counting = document.getElementById("counting");
+  var back = document.getElementById("back");
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function tick() {
+    var diff = TARGET - Date.now();
+    if (diff <= 0) {
+      counting.classList.add("hidden");
+      back.classList.remove("hidden");
+      return false;
+    }
+    var secs = Math.floor(diff / 1000);
+    el.d.textContent = Math.floor(secs / 86400);
+    el.h.textContent = pad(Math.floor(secs % 86400 / 3600));
+    el.m.textContent = pad(Math.floor(secs % 3600 / 60));
+    el.s.textContent = pad(secs % 60);
+    return true;
+  }
+
+  if (tick()) {
+    var timer = setInterval(function () {
+      if (!tick()) clearInterval(timer);
+    }, 1000);
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var btn = this;
+    try {
+      navigator.clipboard.writeText("support@turbov.dev").then(function () {
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = "Copy address"; }, 1500);
+      }, function () { btn.textContent = "Select it above"; });
+    } catch (e) { btn.textContent = "Select it above"; }
+  });
+</script>
+</body>
+</html>
